@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Nobitex Trader</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Tahoma,Arial,sans-serif}
+header{padding:22px;background:#172438}
+h1{font-size:23px;color:#36d6a0}
+.sub{color:#aab8ca;font-size:13px}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:#1b2a40;border-radius:14px;padding:17px;margin:14px 0}
+h2{font-size:17px;margin-top:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.green{color:#36d6a0}
+.red{color:#ff7373}
+select,button{padding:12px;border:0;border-radius:9px;font-size:14px}
+select{background:#293c55;color:white;width:100%;margin:7px 0}
+button{background:#20bd8a;color:#061a16;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+input{width:100%;padding:12px;background:#293c55;color:white;border:0;border-radius:9px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:12px 5px;text-align:right;border-bottom:1px solid #35445a}
+th{color:#9eafc5}
+.note{font-size:12px;color:#aab8ca;line-height:2}
+.status{background:#293c55;padding:10px;border-radius:8px;color:#f5ce75}
+</style>
+</head>
+<body>
+<header>
+<h1>◈ NOBITEX TRADER</h1>
+<div class="sub">دستیار هوشمند معاملات ارز دیجیتال</div>
+</header>
+
+<main>
+<div class="card">
+<h2>تنظیمات معاملات</h2>
+<label>انتخاب ارزها</label>
+<select id="coins">
+<option value="all">All - تمام ارزها</option>
+<option value="btc">Bitcoin</option>
+<option value="eth">Ethereum</option>
+</select>
+
+<label>استراتژی</label>
+<select id="strategy">
+<option value="swing">Swing Trading</option>
+</select>
+
+<label>اجرای سفارش</label>
+<select id="execution">
+<option value="confirm">Confirm - تأیید دستی</option>
+</select>
+</div>
+
+<div class="card">
+<h2>وضعیت معامله‌گر</h2>
+<div class="row"><span>وضعیت سیستم</span><span class="green">آماده‌سازی</span></div>
+<div class="row"><span>استراتژی</span><span>Swing</span></div>
+<div class="row"><span>نوع سفارش</span><span>تأیید دستی</span></div>
+<p class="note">این نسخه نمایشی است و هنوز به حساب نوبیتکس متصل نیست.</p>
+</div>
+
+<div class="card">
+<h2>سرمایه و مدیریت ریسک</h2>
+<label>سرمایه قابل معامله (تومان)</label>
+<input id="capital" type="number" placeholder="مثلاً 10000000">
+<label>درصد ریسک هر معامله</label>
+<input id="risk" type="number" value="1" min="0.1" max="5" step="0.1">
+<button onclick="calculate()">محاسبه ریسک</button>
+<p id="riskResult" class="green"></p>
+</div>
+
+<div class="card">
+<h2>فرصت‌های معاملاتی</h2>
+<div class="status">هنوز داده زنده بازار دریافت نشده است.</div>
+<p class="note">پس از اتصال API، قیمت‌ها و سیگنال‌های واقعی اینجا نمایش داده خواهند شد.</p>
+<table>
+<thead><tr><th>ارز</th><th>قیمت</th><th>وضعیت</th></tr></thead>
+<tbody id="market">
+<tr><td>BTC</td><td>---</td><td>در انتظار داده</td></tr>
+<tr><td>ETH</td><td>---</td><td>در انتظار داده</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card">
+<h2>تأیید سفارش</h2>
+<label>نوع سفارش</label>
+<select id="orderType">
+<option>خرید</option>
+<option>فروش</option>
+</select>
+<label>نام ارز</label>
+<input id="symbol" placeholder="مثلاً BTC">
+<label>مبلغ سفارش (تومان)</label>
+<input id="amount" type="number" placeholder="مبلغ">
+<button onclick="confirmOrder()">بررسی و تأیید سفارش</button>
+<p id="orderResult" class="note"></p>
+</div>
+
+<div class="card">
+<h2>امنیت</h2>
+<p class="note">کلید API و اطلاعات حساب را در کد یا GitHub قرار ندهید. اتصال واقعی و ثبت سفارش تا زمان پیاده‌سازی امن API غیرفعال است.</p>
+</div>
+</main>
+
+<script>
+function calculate(){
+ const capital=Number(document.getElementById('capital').value);
+ const risk=Number(document.getElementById('risk').value);
+ const result=document.getElementById('riskResult');
+ if(capital<=0 || risk<=0 || risk>5){
+ result.textContent='مقادیر سرمایه و ریسک را بررسی کنید.';
+ return;
+ }
+ result.textContent='حداکثر ریسک این معامله: '+(capital*risk/100).toLocaleString('fa-IR')+' تومان';
+}
+
+function confirmOrder(){
+ const type=document.getElementById('orderType').value;
+ const symbol=document.getElementById('symbol').value.trim().toUpperCase();
+ const amount=Number(document.getElementById('amount').value);
+ const result=document.getElementById('orderResult');
+ if(!symbol || amount<=0){
+ result.textContent='نام ارز و مبلغ معتبر وارد کنید.';
+ return;
+ }
+ result.textContent='پیش‌نمایش سفارش '+type+' '+symbol+' به مبلغ '+amount.toLocaleString('fa-IR')+' تومان. این سفارش فقط نمایشی است و به نوبیتکس ارسال نمی‌شود.';
+}
+</script>
+</body>
+</html>
