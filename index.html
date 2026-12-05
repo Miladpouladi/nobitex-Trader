@@ -9,87 +9,94 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Tahoma,Arial}
-header{background:#172438;padding:22px}
-h1{color:#36d6a0;font-size:23px}
-main{max-width:700px;margin:auto;padding:14px}
-.card{background:#1b2a40;border-radius:14px;padding:17px;margin:14px 0}
+header{background:#172438;padding:20px}
+h1{color:#36d6a0;font-size:22px}
+main{max-width:850px;margin:auto;padding:14px}
+.card{background:#1b2a40;border-radius:14px;padding:16px;margin:14px 0}
 h2{font-size:17px}
-label{display:block;margin-top:14px;font-size:13px;color:#aab8ca}
-select,input{width:100%;padding:13px;margin-top:7px;background:#293c55;color:white;border:0;border-radius:9px}
-button{padding:13px;border:0;border-radius:9px;background:#20bd8a;color:#061a16;font-weight:bold;margin-top:12px;width:100%}
+label{display:block;color:#aab8ca;font-size:13px;margin-top:12px}
+select,input{width:100%;padding:12px;margin-top:6px;background:#293c55;color:white;border:0;border-radius:9px}
+button{background:#20bd8a;color:#061a16;padding:13px;border:0;border-radius:9px;font-weight:bold;width:100%;margin-top:12px}
 .row{display:flex;justify-content:space-between;gap:8px;margin:12px 0;font-size:13px}
-.green{color:#36d6a0}.red{color:#ff7373}
 .note{font-size:12px;color:#aab8ca;line-height:2}
-table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{padding:10px 4px;text-align:right;border-bottom:1px solid #35445a}
-th{color:#9eafc5}
 .status{background:#293c55;padding:12px;border-radius:9px;font-size:13px}
+.green{color:#36d6a0}.red{color:#ff7373}.yellow{color:#f5ce75}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:540px}
+td,th{padding:11px 6px;text-align:right;border-bottom:1px solid #35445a}
+th{color:#9eafc5}
+.tablewrap{overflow-x:auto}
+.signal{font-weight:bold}
 </style>
 </head>
 <body>
 <header>
 <h1>◈ NOBITEX TRADER PRO</h1>
-<div class="note">دستیار تحلیل و معاملات ارز دیجیتال</div>
+<div class="note">موتور تحلیل هوشمند Swing | تایم‌فریم 4H</div>
 </header>
-
 <main>
+
 <div class="card">
-<h2>تنظیمات معاملات</h2>
-<label>انتخاب ارز</label>
-<select id="coins">
-<option value="all">All - تمام بازارها</option>
-<option value="btc">Bitcoin</option>
-<option value="eth">Ethereum</option>
-<option value="usdt">Tether</option>
+<h2>تنظیمات تحلیل</h2>
+<label>انتخاب بازار</label>
+<select id="marketChoice">
+<option value="all">تمام ارزها (All)</option>
+<option value="btc">فقط Bitcoin</option>
+<option value="eth">فقط Ethereum</option>
+</select>
+<label>تایم‌فریم</label>
+<select disabled>
+<option>4H - چهار ساعته</option>
 </select>
 <label>استراتژی</label>
-<select id="strategy">
-<option value="swing">Swing Trading</option>
+<select disabled>
+<option>Swing Trading</option>
 </select>
-<label>اجرای سفارش</label>
-<select id="execution">
-<option value="confirm">Confirm - تأیید دستی</option>
-</select>
-<button onclick="loadMarket()">دریافت اطلاعات بازار</button>
+<button onclick="startScan()">شروع تحلیل تمام بازارها</button>
 </div>
 
 <div class="card">
-<h2>وضعیت سیستم</h2>
-<div class="row"><span>اتصال اطلاعات عمومی بازار</span><span id="connection">در انتظار</span></div>
-<div class="row"><span>استراتژی</span><span class="green">Swing</span></div>
-<div class="row"><span>اجرای سفارش</span><span>دستی</span></div>
+<h2>وضعیت موتور تحلیل</h2>
+<div class="row"><span>وضعیت</span><span id="engine" class="yellow">آماده</span></div>
+<div class="row"><span>تعداد بازارها</span><span id="total">---</span></div>
+<div class="row"><span>تحلیل شده</span><span id="done">0</span></div>
 <div class="row"><span>آخرین بروزرسانی</span><span id="updated">---</span></div>
+<div class="status" id="progress">برای شروع دکمه تحلیل را بزنید.</div>
 </div>
 
 <div class="card">
-<h2>مدیریت سرمایه و ریسک</h2>
-<label>سرمایه (تومان)</label>
-<input id="capital" type="number" placeholder="مثلاً 10000000">
-<label>ریسک هر معامله (درصد)</label>
-<input id="risk" type="number" value="1" min="0.1" max="5" step="0.1">
-<button onclick="calculateRisk()">محاسبه ریسک</button>
-<p id="riskResult" class="green note"></p>
-</div>
-
-<div class="card">
-<h2>بازار و فرصت‌های معاملاتی</h2>
-<div id="marketStatus" class="status">برای دریافت قیمت‌ها دکمه دریافت اطلاعات بازار را بزنید.</div>
-<div style="overflow-x:auto;margin-top:12px">
+<h2>نتایج تحلیل Swing</h2>
+<div class="tablewrap">
 <table>
 <thead>
 <tr>
 <th>ارز</th>
 <th>قیمت</th>
-<th>تغییر ۲۴ ساعت</th>
-<th>وضعیت</th>
+<th>RSI</th>
+<th>EMA</th>
+<th>سیگنال</th>
 </tr>
 </thead>
-<tbody id="market">
-<tr><td colspan="4">در انتظار اطلاعات بازار</td></tr>
+<tbody id="results">
+<tr><td colspan="5">هنوز تحلیلی انجام نشده است.</td></tr>
 </tbody>
 </table>
 </div>
-<p class="note">سیگنال‌های این نسخه صرفاً بر اساس تغییرات ۲۴ ساعته هستند و تحلیل کامل Swing محسوب نمی‌شوند.</p>
+<p class="note">BTC و ETH در اولویت نمایش قرار دارند. سیگنال‌ها صرفاً خروجی الگوریتم هستند.</p>
+</div>
+
+<div class="card">
+<h2>جزئیات سیگنال انتخابی</h2>
+<div id="details" class="status">برای مشاهده جزئیات، یک ارز را انتخاب کن.</div>
+</div>
+
+<div class="card">
+<h2>مدیریت سرمایه</h2>
+<label>سرمایه (تومان)</label>
+<input id="capital" type="number" placeholder="مثلاً 10000000">
+<label>درصد ریسک</label>
+<input id="risk" type="number" value="1" min="0.1" max="5" step="0.1">
+<button onclick="riskCalc()">محاسبه ریسک</button>
+<p id="riskResult" class="green note"></p>
 </div>
 
 <div class="card">
@@ -99,120 +106,299 @@ th{color:#9eafc5}
 <option value="buy">خرید</option>
 <option value="sell">فروش</option>
 </select>
-<label>نام ارز</label>
-<input id="symbol" placeholder="مثلاً BTC">
+<label>نماد ارز</label>
+<input id="symbol" placeholder="BTC">
 <label>مبلغ سفارش (تومان)</label>
-<input id="amount" type="number" placeholder="مبلغ">
-<button onclick="previewOrder()">بررسی سفارش</button>
+<input id="amount" type="number">
+<button onclick="preview()">بررسی سفارش</button>
 <p id="orderResult" class="note"></p>
 </div>
 
 <div class="card">
-<h2>امنیت حساب</h2>
-<p class="note">
-این نسخه فقط اطلاعات عمومی بازار را دریافت می‌کند.
-هنوز به حساب شخصی نوبیتکس متصل نیست.
-هیچ سفارش واقعی ثبت نمی‌شود.
-کلید API را در GitHub یا این فایل قرار ندهید.
-</p>
+<h2>امنیت</h2>
+<p class="note">این نسخه فقط اطلاعات عمومی بازار را دریافت می‌کند. ثبت سفارش واقعی و دسترسی به حساب کاربری غیرفعال است. کلید API را در GitHub قرار نده.</p>
 </div>
+
 </main>
-
 <script>
-const API="https://apiv2.nobitex.ir/market/stats";
-let marketData={};
+const BASE="https://apiv2.nobitex.ir";
+let results=[];
+let busy=false;
 
-async function loadMarket(){
- const status=document.getElementById("marketStatus");
- const connection=document.getElementById("connection");
- const body=document.getElementById("market");
- status.textContent="در حال دریافت اطلاعات بازار...";
- connection.textContent="در حال اتصال...";
- try{
-  const response=await fetch(API);
-  if(!response.ok) throw new Error("HTTP "+response.status);
-  const data=await response.json();
-  if(data.status!=="ok" || !data.stats) throw new Error("پاسخ نامعتبر");
-  marketData=data.stats;
-  renderMarket();
-  connection.textContent="متصل";
-  connection.className="green";
-  status.textContent="اطلاعات بازار با موفقیت دریافت شد.";
-  document.getElementById("updated").textContent=
-   new Date().toLocaleTimeString("fa-IR");
- }catch(error){
-  connection.textContent="خطا";
-  connection.className="red";
-  status.textContent="دریافت اطلاعات ناموفق بود. اتصال اینترنت یا دسترسی API را بررسی کنید.";
-  body.innerHTML='<tr><td colspan="4">اطلاعات در دسترس نیست</td></tr>';
- }
+function el(id){
+ return document.getElementById(id);
 }
 
-function renderMarket(){
- const choice=document.getElementById("coins").value;
- const body=document.getElementById("market");
- body.innerHTML="";
- const entries=Object.entries(marketData).filter(([key,v])=>
-  key!=="global" && v && v.latest && !v.isClosed
- );
- const filtered=entries.filter(([key])=>{
-  if(choice==="all") return true;
-  return key.toLowerCase().startsWith(choice+"-");
+function ema(values,period){
+ if(values.length<period)return null;
+ let k=2/(period+1);
+ let value=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=period;i<values.length;i++){
+  value=values[i]*k+value*(1-k);
+ }
+ return value;
+}
+
+function rsi(values,period=14){
+ if(values.length<=period)return null;
+ let gain=0,loss=0;
+ for(let i=1;i<=period;i++){
+  let d=values[i]-values[i-1];
+  if(d>0)gain+=d;
+  else loss-=d;
+ }
+ let avgG=gain/period,avgL=loss/period;
+ for(let i=period+1;i<values.length;i++){
+  let d=values[i]-values[i-1];
+  avgG=(avgG*(period-1)+Math.max(d,0))/period;
+  avgL=(avgL*(period-1)+Math.max(-d,0))/period;
+ }
+ if(avgL===0)return 100;
+ return 100-(100/(1+avgG/avgL));
+}
+
+function atr(high,low,close,period=14){
+ if(close.length<=period)return null;
+ let tr=[];
+ for(let i=1;i<close.length;i++){
+  tr.push(Math.max(
+   high[i]-low[i],
+   Math.abs(high[i]-close[i-1]),
+   Math.abs(low[i]-close[i-1])
+  ));
+ }
+ return tr.slice(-period).reduce((a,b)=>a+b,0)/period;
+}
+
+function macd(values){
+ if(values.length<35)return null;
+ let fast=values.map((_,i)=>ema(values.slice(0,i+1),12));
+ let slow=values.map((_,i)=>ema(values.slice(0,i+1),26));
+ let line=fast.map((v,i)=>v!==null&&slow[i]!==null?v-slow[i]:null).filter(v=>v!==null);
+ if(line.length<9)return null;
+ return line[line.length-1]-ema(line,9);
+}
+
+function analyze(c){
+ const close=c.close;
+ const fast=ema(close,20);
+ const slow=ema(close,50);
+ const strength=rsi(close);
+ const a=atr(c.high,c.low,close);
+ const m=macd(close);
+ const price=close[close.length-1];
+ const previous=close[close.length-2];
+
+ if(!fast||!slow||!strength||!a||!m||
+ !Number.isFinite(price)||price<=0)return null;
+
+ let signal="WAIT";
+ let reason="شرایط ورود کامل نیست.";
+
+ if(fast>slow&&strength>=50&&strength<=70&&m>0){
+  signal="BUY";
+  reason="روند صعودی و تأیید RSI و MACD";
+ }else if(fast<slow&&strength<50&&strength>=30&&m<0){
+  signal="SELL";
+  reason="روند نزولی و تأیید RSI و MACD";
+ }else if(strength>70){
+  reason="احتمال اشباع خرید؛ منتظر اصلاح";
+ }else if(strength<30){
+  reason="احتمال اشباع فروش؛ منتظر تأیید";
+ }
+
+ return {
+  price,fast,slow,strength,atr:a,macd:m,
+  signal,reason,
+  stop:signal==="BUY"?price-1.5*a:price+1.5*a,
+  target:signal==="BUY"?price+3*a:price-3*a,
+  previous
+ };
+}
+
+async function getJSON(url){
+ const r=await fetch(url);
+ if(!r.ok)throw Error("HTTP "+r.status);
+ return r.json();
+}
+
+function toSymbol(key){
+ const parts=key.toUpperCase().split("-");
+ if(parts.length!==2)return null;
+ const dst=parts[1]==="RLS"?"IRT":parts[1];
+ return parts[0]+dst;
+}
+
+async function scanOne(key){
+ const symbol=toSymbol(key);
+ if(!symbol)return null;
+ const now=Math.floor(Date.now()/1000);
+ const url=BASE+"/market/udf/history?"+
+ new URLSearchParams({
+  symbol:symbol,
+  resolution:"240",
+  to:String(now),
+  countback:"100"
  });
- if(!filtered.length){
-  body.innerHTML='<tr><td colspan="4">بازاری پیدا نشد</td></tr>';
+ const data=await getJSON(url);
+ if(data.s!=="ok"||!data.c||data.c.length<55)return null;
+
+ const candle={
+  close:data.c.map(Number),
+  high:data.h.map(Number),
+  low:data.l.map(Number)
+ };
+ const analysis=analyze(candle);
+ if(!analysis)return null;
+ return {key,symbol,...analysis};
+}
+
+function showResults(){
+ const choice=el("marketChoice").value;
+ let list=results.filter(x=>
+  choice==="all"||
+  (choice==="btc"&&x.key.startsWith("btc-"))||
+  (choice==="eth"&&x.key.startsWith("eth-"))
+ );
+ list.sort((a,b)=>{
+  const priority=x=>x.key.startsWith("btc-")?0:
+   x.key.startsWith("eth-")?1:2;
+  return priority(a)-priority(b);
+ });
+ const body=el("results");
+ body.innerHTML="";
+ if(!list.length){
+  body.innerHTML='<tr><td colspan="5">نتیجه‌ای موجود نیست.</td></tr>';
   return;
  }
- filtered.sort((a,b)=>Math.abs(Number(b[1].dayChange||0))-Math.abs(Number(a[1].dayChange||0)));
- filtered.slice(0,100).forEach(([key,v])=>{
-  const change=Number(v.dayChange||0);
-  const price=Number(v.latest);
-  const pair=key.toUpperCase();
-  const signal=change>=2?"رشد روزانه":change<=-2?"افت روزانه":"بدون تغییر قابل توجه";
-  const cls=change>0?"green":change<0?"red":"";
+ list.forEach(x=>{
   const tr=document.createElement("tr");
-  [pair,price.toLocaleString("en-US"),(change>0?"+":"")+change+"%",signal]
-   .forEach((value,i)=>{
-    const td=document.createElement("td");
-    td.textContent=value;
-    if(i===2)td.className=cls;
-    tr.appendChild(td);
-   });
+  const values=[
+   x.symbol,x.price.toLocaleString("en-US"),
+   x.strength.toFixed(1),
+   x.fast>x.slow?"صعودی":"نزولی",
+   x.signal==="BUY"?"خرید":x.signal==="SELL"?"فروش":"انتظار"
+  ];
+  values.forEach((v,i)=>{
+   const td=document.createElement("td");
+   td.textContent=v;
+   if(i===4)td.className="signal "+
+    (x.signal==="BUY"?"green":x.signal==="SELL"?"red":"yellow");
+   tr.appendChild(td);
+  });
+  tr.onclick=()=>showDetails(x);
   body.appendChild(tr);
  });
 }
 
-document.getElementById("coins").addEventListener("change",()=>{
- if(Object.keys(marketData).length)renderMarket();
-});
-
-function calculateRisk(){
- const capital=Number(document.getElementById("capital").value);
- const risk=Number(document.getElementById("risk").value);
- const result=document.getElementById("riskResult");
- if(!Number.isFinite(capital)||capital<=0||!Number.isFinite(risk)||risk<0.1||risk>5){
-  result.textContent="سرمایه یا درصد ریسک معتبر نیست.";
-  return;
- }
- result.textContent="حداکثر زیان مجاز: "+
-  (capital*risk/100).toLocaleString("fa-IR")+" تومان";
+function showDetails(x){
+ el("details").innerHTML="";
+ const lines=[
+  "بازار: "+x.symbol,
+  "سیگنال: "+x.signal,
+  "قیمت آخرین کندل: "+x.price.toLocaleString("en-US"),
+  "RSI: "+x.strength.toFixed(2),
+  "EMA20: "+x.fast.toFixed(2),
+  "EMA50: "+x.slow.toFixed(2),
+  "MACD: "+x.macd.toFixed(4),
+  "حد ضرر محاسباتی: "+x.stop.toFixed(2),
+  "هدف محاسباتی: "+x.target.toFixed(2),
+  "توضیح: "+x.reason
+ ];
+ const box=document.createElement("div");
+ lines.forEach(t=>{
+  const p=document.createElement("p");
+  p.textContent=t;
+  box.appendChild(p);
+ });
+ el("details").appendChild(box);
+ el("symbol").value=x.symbol.replace("IRT","").replace("USDT","");
+ el("orderType").value=x.signal==="SELL"?"sell":"buy";
 }
 
-function previewOrder(){
- const type=document.getElementById("orderType").value;
- const symbol=document.getElementById("symbol").value.trim().toUpperCase();
- const amount=Number(document.getElementById("amount").value);
- const result=document.getElementById("orderResult");
- if(!/^[A-Z0-9]{2,15}$/.test(symbol)||!Number.isFinite(amount)||amount<=0){
-  result.textContent="نام ارز و مبلغ سفارش را بررسی کنید.";
-  return;
+async function startScan(){
+ if(busy)return;
+ busy=true;
+ results=[];
+ el("engine").textContent="در حال تحلیل";
+ el("engine").className="yellow";
+ el("results").innerHTML="";
+ el("progress").textContent="دریافت فهرست بازارها...";
+ el("done").textContent="0";
+ try{
+  const data=await getJSON(BASE+"/market/stats");
+  if(data.status!=="ok")throw Error("Market stats failed");
+  let markets=Object.entries(data.stats)
+   .filter(([k,v])=>k!=="global"&&v&&!v.isClosed&&v.latest&&toSymbol(k));
+  markets.sort((a,b)=>{
+   const p=k=>k.startsWith("btc-")?0:k.startsWith("eth-")?1:2;
+   return p(a[0])-p(b[0]);
+  });
+  const choice=el("marketChoice").value;
+  if(choice==="btc")markets=markets.filter(x=>x[0].startsWith("btc-"));
+  if(choice==="eth")markets=markets.filter(x=>x[0].startsWith("eth-"));
+  el("total").textContent=markets.length;
+  let completed=0,errors=0;
+  let index=0;
+  async function worker(){
+   while(index<markets.length){
+    const current=markets[index++];
+    try{
+     const result=await scanOne(current[0]);
+     if(result)results.push(result);
+     else errors++;
+    }catch(e){errors++;}
+    completed++;
+    el("done").textContent=completed;
+    el("progress").textContent=
+     "تحلیل "+completed+" از "+markets.length+
+     " | نتیجه معتبر: "+results.length+
+     " | خطا یا داده ناکافی: "+errors;
+    showResults();
+   }
+  }
+  await Promise.all(Array.from(
+   {length:Math.min(3,markets.length)},()=>worker()
+  ));
+  el("engine").textContent="تحلیل تمام شد";
+  el("engine").className="green";
+  el("updated").textContent=new Date().toLocaleTimeString("fa-IR");
+  el("progress").textContent=
+   "پایان تحلیل. "+results.length+" نتیجه معتبر از "+markets.length+" بازار.";
+  showResults();
+ }catch(e){
+  el("engine").textContent="خطا";
+  el("engine").className="red";
+  el("progress").textContent="خطا در دریافت فهرست بازارها. اتصال اینترنت را بررسی کن.";
  }
- result.textContent="پیش‌نمایش: "+(type==="buy"?"خرید":"فروش")+" "+symbol+
-  " به مبلغ "+amount.toLocaleString("fa-IR")+
-  " تومان. این سفارش فقط نمایشی است و ارسال نمی‌شود.";
+ busy=false;
 }
 
-loadMarket();
+function riskCalc(){
+ const capital=Number(el("capital").value);
+ const risk=Number(el("risk").value);
+ if(capital<=0||risk<0.1||risk>5){
+  el("riskResult").textContent="مقادیر نامعتبر است.";
+  return;
+ }
+ el("riskResult").textContent=
+  "حداکثر ریسک: "+(capital*risk/100).toLocaleString("fa-IR")+" تومان";
+}
+
+function preview(){
+ const symbol=el("symbol").value.trim().toUpperCase();
+ const amount=Number(el("amount").value);
+ if(!symbol||amount<=0){
+  el("orderResult").textContent="نماد و مبلغ معتبر وارد کن.";
+  return;
+ }
+ el("orderResult").textContent=
+  "پیش‌نمایش "+(el("orderType").value==="buy"?"خرید ":"فروش ")+
+  symbol+" به مبلغ "+amount.toLocaleString("fa-IR")+
+  " تومان. این سفارش ارسال نمی‌شود.";
+}
+
+el("marketChoice").addEventListener("change",showResults);
 </script>
 </body>
 </html>
