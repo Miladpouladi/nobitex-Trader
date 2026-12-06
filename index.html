@@ -17,6 +17,7 @@ h2{font-size:17px}
 label{display:block;color:#aab8ca;font-size:13px;margin-top:12px}
 select,input{width:100%;padding:12px;margin-top:6px;background:#293c55;color:white;border:0;border-radius:9px}
 button{background:#20bd8a;color:#061a16;padding:13px;border:0;border-radius:9px;font-weight:bold;width:100%;margin-top:12px}
+button.secondary{background:#35445a;color:white}
 .row{display:flex;justify-content:space-between;gap:8px;margin:12px 0;font-size:13px}
 .note{font-size:12px;color:#aab8ca;line-height:2}
 .status{background:#293c55;padding:12px;border-radius:9px;font-size:13px}
@@ -29,10 +30,12 @@ th{color:#9eafc5}
 </style>
 </head>
 <body>
+
 <header>
 <h1>◈ NOBITEX TRADER PRO</h1>
 <div class="note">موتور تحلیل هوشمند Swing | تایم‌فریم 4H</div>
 </header>
+
 <main>
 
 <div class="card">
@@ -44,13 +47,9 @@ th{color:#9eafc5}
 <option value="eth">فقط Ethereum</option>
 </select>
 <label>تایم‌فریم</label>
-<select disabled>
-<option>4H - چهار ساعته</option>
-</select>
+<select disabled><option>4H - چهار ساعته</option></select>
 <label>استراتژی</label>
-<select disabled>
-<option>Swing Trading</option>
-</select>
+<select disabled><option>Swing Trading</option></select>
 <button onclick="startScan()">شروع تحلیل تمام بازارها</button>
 </div>
 
@@ -69,11 +68,7 @@ th{color:#9eafc5}
 <table>
 <thead>
 <tr>
-<th>ارز</th>
-<th>قیمت</th>
-<th>RSI</th>
-<th>EMA</th>
-<th>سیگنال</th>
+<th>ارز</th><th>قیمت</th><th>RSI</th><th>EMA</th><th>سیگنال</th>
 </tr>
 </thead>
 <tbody id="results">
@@ -81,6 +76,7 @@ th{color:#9eafc5}
 </tbody>
 </table>
 </div>
+<button class="secondary" onclick="clearSavedResults()">پاک کردن سوابق ذخیره‌شده</button>
 <p class="note">BTC و ETH در اولویت نمایش قرار دارند. سیگنال‌ها صرفاً خروجی الگوریتم هستند.</p>
 </div>
 
@@ -120,13 +116,85 @@ th{color:#9eafc5}
 </div>
 
 </main>
+
 <script>
 const BASE="https://apiv2.nobitex.ir";
+const STORAGE_KEY="nobitexTraderHistory";
+
 let results=[];
 let busy=false;
 
 function el(id){
  return document.getElementById(id);
+}
+
+function saveResults(){
+ try{
+  const data={
+   results:results,
+   savedAt:new Date().toISOString()
+  };
+
+  localStorage.setItem(
+   STORAGE_KEY,
+   JSON.stringify(data)
+  );
+
+  el("progress").textContent +=
+   " | نتایج در گوشی ذخیره شدند.";
+
+ }catch(error){
+  console.error("Storage error:",error);
+  el("progress").textContent +=
+   " | خطا در ذخیره حافظه گوشی.";
+ }
+}
+
+function restoreSavedResults(){
+ try{
+  const saved=localStorage.getItem(STORAGE_KEY);
+  if(!saved)return;
+
+  const data=JSON.parse(saved);
+
+  if(!data||!Array.isArray(data.results))return;
+
+  results=data.results;
+
+  showResults();
+
+  el("engine").textContent="نتایج قبلی بازیابی شد";
+  el("engine").className="green";
+
+  el("done").textContent=results.length;
+  el("total").textContent=results.length;
+
+  el("updated").textContent=
+   new Date(data.savedAt).toLocaleString("fa-IR");
+
+  el("progress").textContent=
+   "آخرین نتایج تحلیل از حافظه گوشی بازیابی شدند.";
+
+ }catch(error){
+  console.error("Restore error:",error);
+ }
+}
+
+function clearSavedResults(){
+ if(!confirm("تمام نتایج ذخیره‌شده پاک شوند؟"))return;
+
+ localStorage.removeItem(STORAGE_KEY);
+ results=[];
+
+ showResults();
+
+ el("engine").textContent="آماده";
+ el("engine").className="yellow";
+ el("done").textContent="0";
+ el("total").textContent="---";
+ el("updated").textContent="---";
+ el("progress").textContent="سوابق پاک شدند.";
+ el("details").textContent="برای مشاهده جزئیات، یک ارز را انتخاب کن.";
 }
 
 function ema(values,period){
@@ -142,17 +210,21 @@ function ema(values,period){
 function rsi(values,period=14){
  if(values.length<=period)return null;
  let gain=0,loss=0;
+
  for(let i=1;i<=period;i++){
   let d=values[i]-values[i-1];
   if(d>0)gain+=d;
   else loss-=d;
  }
+
  let avgG=gain/period,avgL=loss/period;
+
  for(let i=period+1;i<values.length;i++){
   let d=values[i]-values[i-1];
   avgG=(avgG*(period-1)+Math.max(d,0))/period;
   avgL=(avgL*(period-1)+Math.max(-d,0))/period;
  }
+
  if(avgL===0)return 100;
  return 100-(100/(1+avgG/avgL));
 }
@@ -160,6 +232,7 @@ function rsi(values,period=14){
 function atr(high,low,close,period=14){
  if(close.length<=period)return null;
  let tr=[];
+
  for(let i=1;i<close.length;i++){
   tr.push(Math.max(
    high[i]-low[i],
@@ -167,15 +240,22 @@ function atr(high,low,close,period=14){
    Math.abs(low[i]-close[i-1])
   ));
  }
+
  return tr.slice(-period).reduce((a,b)=>a+b,0)/period;
 }
 
 function macd(values){
  if(values.length<35)return null;
+
  let fast=values.map((_,i)=>ema(values.slice(0,i+1),12));
  let slow=values.map((_,i)=>ema(values.slice(0,i+1),26));
- let line=fast.map((v,i)=>v!==null&&slow[i]!==null?v-slow[i]:null).filter(v=>v!==null);
+
+ let line=fast.map((v,i)=>
+  v!==null&&slow[i]!==null?v-slow[i]:null
+ ).filter(v=>v!==null);
+
  if(line.length<9)return null;
+
  return line[line.length-1]-ema(line,9);
 }
 
@@ -189,8 +269,9 @@ function analyze(c){
  const price=close[close.length-1];
  const previous=close[close.length-2];
 
- if(!fast||!slow||!strength||!a||!m||
- !Number.isFinite(price)||price<=0)return null;
+ if(fast===null||slow===null||strength===null||
+ a===null||m===null||!Number.isFinite(price)||price<=0)
+ return null;
 
  let signal="WAIT";
  let reason="شرایط ورود کامل نیست.";
@@ -232,7 +313,9 @@ function toSymbol(key){
 async function scanOne(key){
  const symbol=toSymbol(key);
  if(!symbol)return null;
+
  const now=Math.floor(Date.now()/1000);
+
  const url=BASE+"/market/udf/history?"+
  new URLSearchParams({
   symbol:symbol,
@@ -240,7 +323,9 @@ async function scanOne(key){
   to:String(now),
   countback:"100"
  });
+
  const data=await getJSON(url);
+
  if(data.s!=="ok"||!data.c||data.c.length<55)return null;
 
  const candle={
@@ -248,44 +333,62 @@ async function scanOne(key){
   high:data.h.map(Number),
   low:data.l.map(Number)
  };
+
  const analysis=analyze(candle);
+
  if(!analysis)return null;
+
  return {key,symbol,...analysis};
 }
 
 function showResults(){
  const choice=el("marketChoice").value;
+
  let list=results.filter(x=>
   choice==="all"||
   (choice==="btc"&&x.key.startsWith("btc-"))||
   (choice==="eth"&&x.key.startsWith("eth-"))
  );
+
  list.sort((a,b)=>{
   const priority=x=>x.key.startsWith("btc-")?0:
    x.key.startsWith("eth-")?1:2;
   return priority(a)-priority(b);
  });
+
  const body=el("results");
  body.innerHTML="";
+
  if(!list.length){
   body.innerHTML='<tr><td colspan="5">نتیجه‌ای موجود نیست.</td></tr>';
   return;
  }
+
  list.forEach(x=>{
   const tr=document.createElement("tr");
+
   const values=[
-   x.symbol,x.price.toLocaleString("en-US"),
+   x.symbol,
+   x.price.toLocaleString("en-US"),
    x.strength.toFixed(1),
    x.fast>x.slow?"صعودی":"نزولی",
-   x.signal==="BUY"?"خرید":x.signal==="SELL"?"فروش":"انتظار"
+   x.signal==="BUY"?"خرید":
+   x.signal==="SELL"?"فروش":"انتظار"
   ];
+
   values.forEach((v,i)=>{
    const td=document.createElement("td");
    td.textContent=v;
-   if(i===4)td.className="signal "+
-    (x.signal==="BUY"?"green":x.signal==="SELL"?"red":"yellow");
+
+   if(i===4){
+    td.className="signal "+
+     (x.signal==="BUY"?"green":
+      x.signal==="SELL"?"red":"yellow");
+   }
+
    tr.appendChild(td);
   });
+
   tr.onclick=()=>showDetails(x);
   body.appendChild(tr);
  });
@@ -293,6 +396,7 @@ function showResults(){
 
 function showDetails(x){
  el("details").innerHTML="";
+
  const lines=[
   "بازار: "+x.symbol,
   "سیگنال: "+x.signal,
@@ -305,100 +409,163 @@ function showDetails(x){
   "هدف محاسباتی: "+x.target.toFixed(2),
   "توضیح: "+x.reason
  ];
+
  const box=document.createElement("div");
+
  lines.forEach(t=>{
   const p=document.createElement("p");
   p.textContent=t;
   box.appendChild(p);
  });
+
  el("details").appendChild(box);
+
  el("symbol").value=x.symbol.replace("IRT","").replace("USDT","");
  el("orderType").value=x.signal==="SELL"?"sell":"buy";
 }
 
 async function startScan(){
  if(busy)return;
+
  busy=true;
  results=[];
+
  el("engine").textContent="در حال تحلیل";
  el("engine").className="yellow";
  el("results").innerHTML="";
  el("progress").textContent="دریافت فهرست بازارها...";
  el("done").textContent="0";
+ el("details").textContent="در حال تحلیل بازارها...";
+
  try{
   const data=await getJSON(BASE+"/market/stats");
+
   if(data.status!=="ok")throw Error("Market stats failed");
+
   let markets=Object.entries(data.stats)
-   .filter(([k,v])=>k!=="global"&&v&&!v.isClosed&&v.latest&&toSymbol(k));
+   .filter(([k,v])=>
+    k!=="global"&&v&&!v.isClosed&&v.latest&&toSymbol(k)
+   );
+
   markets.sort((a,b)=>{
-   const p=k=>k.startsWith("btc-")?0:k.startsWith("eth-")?1:2;
+   const p=k=>k.startsWith("btc-")?0:
+    k.startsWith("eth-")?1:2;
    return p(a[0])-p(b[0]);
   });
+
   const choice=el("marketChoice").value;
-  if(choice==="btc")markets=markets.filter(x=>x[0].startsWith("btc-"));
-  if(choice==="eth")markets=markets.filter(x=>x[0].startsWith("eth-"));
+
+  if(choice==="btc")
+   markets=markets.filter(x=>x[0].startsWith("btc-"));
+
+  if(choice==="eth")
+   markets=markets.filter(x=>x[0].startsWith("eth-"));
+
   el("total").textContent=markets.length;
-  let completed=0,errors=0;
-  let index=0;
+
+  let completed=0,errors=0,index=0;
+
   async function worker(){
    while(index<markets.length){
     const current=markets[index++];
+
     try{
      const result=await scanOne(current[0]);
      if(result)results.push(result);
      else errors++;
-    }catch(e){errors++;}
+    }catch(e){
+     errors++;
+     console.error("Scan error:",current[0],e);
+    }
+
     completed++;
+
     el("done").textContent=completed;
+
     el("progress").textContent=
      "تحلیل "+completed+" از "+markets.length+
      " | نتیجه معتبر: "+results.length+
      " | خطا یا داده ناکافی: "+errors;
+
     showResults();
    }
   }
-  await Promise.all(Array.from(
-   {length:Math.min(3,markets.length)},()=>worker()
-  ));
+
+  await Promise.all(
+   Array.from(
+    {length:Math.min(3,markets.length)},
+    ()=>worker()
+   )
+  );
+
   el("engine").textContent="تحلیل تمام شد";
   el("engine").className="green";
-  el("updated").textContent=new Date().toLocaleTimeString("fa-IR");
+
+  el("updated").textContent=
+   new Date().toLocaleTimeString("fa-IR");
+
   el("progress").textContent=
-   "پایان تحلیل. "+results.length+" نتیجه معتبر از "+markets.length+" بازار.";
+   "پایان تحلیل. "+results.length+
+   " نتیجه معتبر از "+markets.length+" بازار.";
+
   showResults();
+
+  if(results.length>0){
+   saveResults();
+  }else{
+   el("progress").textContent+=
+    " نتیجه معتبری برای ذخیره وجود ندارد.";
+  }
+
  }catch(e){
   el("engine").textContent="خطا";
   el("engine").className="red";
-  el("progress").textContent="خطا در دریافت فهرست بازارها. اتصال اینترنت را بررسی کن.";
+
+  el("progress").textContent=
+   "خطا در دریافت فهرست بازارها. اتصال اینترنت را بررسی کن.";
+
+  console.error(e);
+
+ }finally{
+  busy=false;
  }
- busy=false;
 }
 
 function riskCalc(){
  const capital=Number(el("capital").value);
  const risk=Number(el("risk").value);
+
  if(capital<=0||risk<0.1||risk>5){
   el("riskResult").textContent="مقادیر نامعتبر است.";
   return;
  }
+
  el("riskResult").textContent=
-  "حداکثر ریسک: "+(capital*risk/100).toLocaleString("fa-IR")+" تومان";
+  "حداکثر ریسک: "+
+  (capital*risk/100).toLocaleString("fa-IR")+" تومان";
 }
 
 function preview(){
  const symbol=el("symbol").value.trim().toUpperCase();
  const amount=Number(el("amount").value);
+
  if(!symbol||amount<=0){
   el("orderResult").textContent="نماد و مبلغ معتبر وارد کن.";
   return;
  }
+
  el("orderResult").textContent=
-  "پیش‌نمایش "+(el("orderType").value==="buy"?"خرید ":"فروش ")+
-  symbol+" به مبلغ "+amount.toLocaleString("fa-IR")+
+  "پیش‌نمایش "+
+  (el("orderType").value==="buy"?"خرید ":"فروش ")+
+  symbol+" به مبلغ "+
+  amount.toLocaleString("fa-IR")+
   " تومان. این سفارش ارسال نمی‌شود.";
 }
 
 el("marketChoice").addEventListener("change",showResults);
+
+restoreSavedResults();
+
 </script>
 </body>
 </html>
