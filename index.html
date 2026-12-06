@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>Nobitex Trader Pro</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Tahoma,Arial}
@@ -18,10 +19,13 @@ label{display:block;color:#aab8ca;font-size:13px;margin-top:12px}
 select,input{width:100%;padding:12px;margin-top:6px;background:#293c55;color:white;border:0;border-radius:9px}
 button{background:#20bd8a;color:#061a16;padding:13px;border:0;border-radius:9px;font-weight:bold;width:100%;margin-top:12px}
 button.secondary{background:#344963;color:white}
+button.danger{background:#9e3945;color:white}
 .row{display:flex;justify-content:space-between;gap:8px;margin:12px 0;font-size:13px}
 .note{font-size:12px;color:#aab8ca;line-height:2}
-.status{background:#293c55;padding:12px;border-radius:9px;font-size:13px;line-height:2}
-.green{color:#36d6a0}.red{color:#ff7373}.yellow{color:#f5ce75}
+.status{background:#293c55;padding:12px;border-radius:9px;font-size:13px;line-height:2;overflow-wrap:anywhere}
+.green{color:#36d6a0}
+.red{color:#ff7373}
+.yellow{color:#f5ce75}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:540px}
 td,th{padding:11px 6px;text-align:right;border-bottom:1px solid #35445a}
 th{color:#9eafc5}
@@ -29,17 +33,24 @@ th{color:#9eafc5}
 .signal{font-weight:bold}
 .toggle{display:flex;align-items:center;gap:9px;margin-top:12px;color:#dce7f5;font-size:13px}
 .toggle input{width:auto;margin:0}
+.history-item{background:#293c55;padding:12px;border-radius:9px;margin:9px 0;font-size:12px;line-height:2}
+.history-item strong{font-size:14px}
+.small{font-size:11px;color:#aab8ca}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>◈ NOBITEX TRADER PRO</h1>
 <div class="note">موتور تحلیل Swing | تایم‌فریم 4H | هشدار خرید و فروش</div>
 </header>
 
 <main>
+
 <div class="card">
 <h2>تنظیمات تحلیل</h2>
+
 <label>انتخاب بازار</label>
 <select id="marketChoice">
 <option value="all">تمام ارزها (All)</option>
@@ -58,76 +69,130 @@ th{color:#9eafc5}
 
 <div class="card">
 <h2>🔔 سیستم هشدار خرید و فروش</h2>
-<div class="status" id="alertStatus">هشدارها هنوز فعال نشده‌اند.</div>
+
+<div class="status" id="alertStatus">
+هشدارها هنوز فعال نشده‌اند.
+</div>
+
 <button onclick="enableAlerts()">فعال‌سازی اعلان و صدای هشدار</button>
-<button class="secondary" onclick="toggleAutoScan()" id="autoButton">شروع بررسی خودکار هر ۵ دقیقه</button>
+
+<button class="secondary" onclick="toggleAutoScan()" id="autoButton">
+شروع بررسی خودکار هر ۵ دقیقه
+</button>
+
 <div class="row">
 <span>وضعیت بررسی خودکار</span>
 <span id="autoStatus" class="yellow">خاموش</span>
 </div>
+
 <div class="row">
 <span>نوع هشدار</span>
 <span class="green">خرید و فروش تمام ارزها</span>
 </div>
+
+<div class="row">
+<span>وضعیت اعلان</span>
+<span id="permissionStatus" class="yellow">بررسی نشده</span>
+</div>
+
 <p class="note">
-برای دریافت اعلان، اجازه Notification مرورگر را صادر کن.
-برای دریافت هشدار خودکار، صفحه برنامه باید باز بماند.
+اعلان مرورگر باید مجاز باشد. برای بررسی خودکار، صفحه برنامه باید باز بماند.
 </p>
 </div>
 
 <div class="card">
 <h2>وضعیت موتور تحلیل</h2>
+
 <div class="row"><span>وضعیت</span><span id="engine" class="yellow">آماده</span></div>
 <div class="row"><span>تعداد بازارها</span><span id="total">---</span></div>
 <div class="row"><span>تحلیل شده</span><span id="done">0</span></div>
 <div class="row"><span>آخرین بروزرسانی</span><span id="updated">---</span></div>
-<div class="status" id="progress">برای شروع دکمه تحلیل را بزنید.</div>
+
+<div class="status" id="progress">
+برای شروع دکمه تحلیل را بزنید.
+</div>
 </div>
 
 <div class="card">
 <h2>نتایج تحلیل Swing</h2>
+
 <div class="tablewrap">
 <table>
 <thead>
 <tr>
-<th>ارز</th><th>قیمت</th><th>RSI</th><th>EMA</th><th>سیگنال</th>
+<th>ارز</th>
+<th>قیمت</th>
+<th>RSI</th>
+<th>EMA</th>
+<th>سیگنال</th>
 </tr>
 </thead>
+
 <tbody id="results">
 <tr><td colspan="5">هنوز تحلیلی انجام نشده است.</td></tr>
 </tbody>
 </table>
 </div>
-<p class="note">BTC و ETH در اولویت نمایش هستند. سیگنال‌ها خروجی الگوریتم‌اند و تضمین سود نیستند.</p>
+
+<p class="note">
+BTC و ETH در اولویت نمایش هستند. سیگنال‌ها خروجی الگوریتم‌اند و تضمین سود نیستند.
+</p>
 </div>
 
 <div class="card">
 <h2>جزئیات سیگنال انتخابی</h2>
-<div id="details" class="status">برای مشاهده جزئیات، یک ارز را انتخاب کن.</div>
+<div id="details" class="status">
+برای مشاهده جزئیات، یک ارز را انتخاب کن.
+</div>
+</div>
+
+<div class="card">
+<h2>📋 تاریخچه هشدارها</h2>
+
+<div class="row">
+<span>تعداد هشدارهای ذخیره‌شده</span>
+<strong id="historyCount">0</strong>
+</div>
+
+<div id="historyList" class="note">
+هنوز هشداری ثبت نشده است.
+</div>
+
+<button class="secondary" onclick="showHistory()">بروزرسانی تاریخچه</button>
+<button class="danger" onclick="clearHistory()">پاک کردن تاریخچه هشدارها</button>
 </div>
 
 <div class="card">
 <h2>مدیریت سرمایه</h2>
+
 <label>سرمایه (تومان)</label>
 <input id="capital" type="number" placeholder="مثلاً 10000000">
+
 <label>درصد ریسک</label>
 <input id="risk" type="number" value="1" min="0.1" max="5" step="0.1">
+
 <button onclick="riskCalc()">محاسبه ریسک</button>
+
 <p id="riskResult" class="green note"></p>
 </div>
 
 <div class="card">
 <h2>پیش‌نمایش سفارش</h2>
+
 <label>نوع سفارش</label>
 <select id="orderType">
 <option value="buy">خرید</option>
 <option value="sell">فروش</option>
 </select>
+
 <label>نماد ارز</label>
 <input id="symbol" placeholder="BTC">
+
 <label>مبلغ سفارش (تومان)</label>
 <input id="amount" type="number">
+
 <button onclick="preview()">بررسی سفارش</button>
+
 <p id="orderResult" class="note"></p>
 </div>
 
@@ -135,16 +200,20 @@ th{color:#9eafc5}
 <h2>امنیت</h2>
 <p class="note">
 این نسخه فقط اطلاعات عمومی بازار را دریافت می‌کند.
-ثبت سفارش واقعی و دسترسی به حساب کاربری غیرفعال است.
+ثبت سفارش واقعی غیرفعال است.
 کلید API را در GitHub قرار نده.
 </p>
 </div>
+
 </main>
 
 <script>
+
 const BASE="https://apiv2.nobitex.ir";
-const ALERT_KEY="nobitexAlertStates";
+
+const ALERT_KEY="nobitexAlertStatesV2";
 const ALERT_ENABLED_KEY="nobitexAlertsEnabled";
+const HISTORY_KEY="nobitexAlertHistoryV2";
 
 let results=[];
 let busy=false;
@@ -152,39 +221,63 @@ let autoTimer=null;
 let audioContext=null;
 let alertsEnabled=localStorage.getItem(ALERT_ENABLED_KEY)==="true";
 
-function el(id){return document.getElementById(id)}
+function el(id){
+ return document.getElementById(id);
+}
+
+/* EMA */
 
 function ema(values,period){
  if(values.length<period)return null;
+
  let k=2/(period+1);
- let value=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+
+ let value=values.slice(0,period)
+ .reduce((a,b)=>a+b,0)/period;
+
  for(let i=period;i<values.length;i++){
   value=values[i]*k+value*(1-k);
  }
+
  return value;
 }
 
+/* RSI */
+
 function rsi(values,period=14){
  if(values.length<=period)return null;
+
  let gain=0,loss=0;
+
  for(let i=1;i<=period;i++){
   let d=values[i]-values[i-1];
+
   if(d>0)gain+=d;
   else loss-=d;
  }
- let avgG=gain/period,avgL=loss/period;
+
+ let avgG=gain/period;
+ let avgL=loss/period;
+
  for(let i=period+1;i<values.length;i++){
   let d=values[i]-values[i-1];
+
   avgG=(avgG*(period-1)+Math.max(d,0))/period;
   avgL=(avgL*(period-1)+Math.max(-d,0))/period;
  }
+
  if(avgL===0)return 100;
+
  return 100-(100/(1+avgG/avgL));
 }
 
+/* ATR */
+
 function atr(high,low,close,period=14){
  if(close.length<=period)return null;
+
  let tr=[];
+
  for(let i=1;i<close.length;i++){
   tr.push(Math.max(
    high[i]-low[i],
@@ -192,43 +285,68 @@ function atr(high,low,close,period=14){
    Math.abs(low[i]-close[i-1])
   ));
  }
- return tr.slice(-period).reduce((a,b)=>a+b,0)/period;
+
+ return tr.slice(-period)
+ .reduce((a,b)=>a+b,0)/period;
 }
+
+/* MACD */
 
 function macd(values){
  if(values.length<35)return null;
+
  let fast=values.map((_,i)=>ema(values.slice(0,i+1),12));
  let slow=values.map((_,i)=>ema(values.slice(0,i+1),26));
- let line=fast.map((v,i)=>v!==null&&slow[i]!==null?v-slow[i]:null).filter(v=>v!==null);
+
+ let line=fast.map((v,i)=>
+  v!==null&&slow[i]!==null?v-slow[i]:null
+ ).filter(v=>v!==null);
+
  if(line.length<9)return null;
+
  return line[line.length-1]-ema(line,9);
 }
 
+/* ANALYSIS ENGINE */
+
 function analyze(c){
+
  const close=c.close;
+
  const fast=ema(close,20);
  const slow=ema(close,50);
  const strength=rsi(close);
  const a=atr(c.high,c.low,close);
  const m=macd(close);
+
  const price=close[close.length-1];
  const previous=close[close.length-2];
 
- if(fast===null||slow===null||strength===null||a===null||m===null||
- !Number.isFinite(price)||price<=0)return null;
+ if(
+  fast===null||slow===null||
+  strength===null||a===null||m===null||
+  !Number.isFinite(price)||price<=0
+ )return null;
 
  let signal="WAIT";
  let reason="شرایط ورود کامل نیست.";
 
  if(fast>slow&&strength>=50&&strength<=70&&m>0){
+
   signal="BUY";
   reason="روند صعودی و تأیید RSI و MACD";
+
  }else if(fast<slow&&strength<50&&strength>=30&&m<0){
+
   signal="SELL";
   reason="روند نزولی و تأیید RSI و MACD";
+
  }else if(strength>70){
+
   reason="احتمال اشباع خرید؛ منتظر اصلاح";
+
  }else if(strength<30){
+
   reason="احتمال اشباع فروش؛ منتظر تأیید";
  }
 
@@ -241,23 +359,40 @@ function analyze(c){
  };
 }
 
+/* API */
+
 async function getJSON(url){
- const r=await fetch(url);
+
+ const r=await fetch(url,{
+  cache:"no-store"
+ });
+
  if(!r.ok)throw Error("HTTP "+r.status);
+
  return r.json();
 }
 
 function toSymbol(key){
+
  const parts=key.toUpperCase().split("-");
+
  if(parts.length!==2)return null;
+
  const dst=parts[1]==="RLS"?"IRT":parts[1];
+
  return parts[0]+dst;
 }
 
+/* SCAN ONE MARKET */
+
 async function scanOne(key){
+
  const symbol=toSymbol(key);
+
  if(!symbol)return null;
+
  const now=Math.floor(Date.now()/1000);
+
  const url=BASE+"/market/udf/history?"+
  new URLSearchParams({
   symbol:symbol,
@@ -265,7 +400,9 @@ async function scanOne(key){
   to:String(now),
   countback:"100"
  });
+
  const data=await getJSON(url);
+
  if(data.s!=="ok"||!data.c||data.c.length<55)return null;
 
  const candle={
@@ -273,69 +410,243 @@ async function scanOne(key){
   high:data.h.map(Number),
   low:data.l.map(Number)
  };
+
+ if(
+  candle.close.some(x=>!Number.isFinite(x))||
+  candle.high.some(x=>!Number.isFinite(x))||
+  candle.low.some(x=>!Number.isFinite(x))
+ )return null;
+
  const analysis=analyze(candle);
+
  if(!analysis)return null;
+
  return {key,symbol,...analysis};
 }
 
+/* ALERT STORAGE */
+
 function readAlertStates(){
- try{return JSON.parse(localStorage.getItem(ALERT_KEY)||"{}")}
- catch(e){return {}}
-}
 
-function saveAlertStates(states){
- localStorage.setItem(ALERT_KEY,JSON.stringify(states));
-}
-
-function playAlertSound(){
  try{
-  if(!audioContext){
-   const AudioCtx=window.AudioContext||window.webkitAudioContext;
-   if(!AudioCtx)return;
-   audioContext=new AudioCtx();
-  }
-  if(audioContext.state==="suspended")audioContext.resume();
-
-  const oscillator=audioContext.createOscillator();
-  const gain=audioContext.createGain();
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
-  oscillator.type="sine";
-  oscillator.frequency.value=880;
-  gain.gain.setValueAtTime(0.001,audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.25,audioContext.currentTime+0.05);
-  gain.gain.exponentialRampToValueAtTime(0.001,audioContext.currentTime+0.7);
-  oscillator.start();
-  oscillator.stop(audioContext.currentTime+0.75);
- }catch(e){}
-}
-
-async function enableAlerts(){
- try{
-  if(!("Notification" in window)){
-   el("alertStatus").textContent="این مرورگر از اعلان پشتیبانی نمی‌کند.";
-   return;
-  }
-  const permission=await Notification.requestPermission();
-  if(permission!=="granted"){
-   el("alertStatus").textContent="اجازه اعلان داده نشد. تنظیمات مرورگر را بررسی کن.";
-   return;
-  }
-  alertsEnabled=true;
-  localStorage.setItem(ALERT_ENABLED_KEY,"true");
-  playAlertSound();
-  el("alertStatus").textContent="هشدار خرید و فروش فعال شد. اعلان مرورگر مجاز است.";
+  return JSON.parse(localStorage.getItem(ALERT_KEY)||"null");
  }catch(e){
-  el("alertStatus").textContent="فعال‌سازی اعلان ناموفق بود.";
+  return null;
  }
 }
 
+function saveAlertStates(states){
+
+ localStorage.setItem(ALERT_KEY,JSON.stringify(states));
+}
+
+function readHistory(){
+
+ try{
+  return JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");
+ }catch(e){
+  return [];
+ }
+}
+
+function saveHistory(history){
+
+ localStorage.setItem(
+  HISTORY_KEY,
+  JSON.stringify(history.slice(0,100))
+ );
+}
+
+/* HISTORY */
+
+function addHistory(item){
+
+ let history=readHistory();
+
+ history.unshift({
+  symbol:item.symbol,
+  signal:item.signal,
+  price:item.price,
+  rsi:item.strength,
+  reason:item.reason,
+  time:new Date().toISOString()
+ });
+
+ saveHistory(history);
+
+ showHistory();
+}
+
+function showHistory(){
+
+ const history=readHistory();
+
+ el("historyCount").textContent=history.length;
+
+ const list=el("historyList");
+
+ list.innerHTML="";
+
+ if(!history.length){
+
+  list.textContent="هنوز هشداری ثبت نشده است.";
+  return;
+ }
+
+ history.slice(0,50).forEach(item=>{
+
+  const div=document.createElement("div");
+
+  div.className="history-item";
+
+  const title=document.createElement("strong");
+
+  title.className=item.signal==="BUY"?"green":"red";
+
+  title.textContent=
+   (item.signal==="BUY"?"🔔 خرید ":"🔔 فروش ")+item.symbol;
+
+  const price=document.createElement("div");
+
+  price.textContent="قیمت: "+
+   Number(item.price).toLocaleString("en-US");
+
+  const strength=document.createElement("div");
+
+  strength.textContent="RSI: "+
+   Number(item.rsi).toFixed(2);
+
+  const reason=document.createElement("div");
+
+  reason.textContent=item.reason;
+
+  const time=document.createElement("div");
+
+  time.className="small";
+
+  time.textContent=new Date(item.time).toLocaleString("fa-IR");
+
+  div.append(title,price,strength,reason,time);
+
+  list.appendChild(div);
+ });
+}
+
+function clearHistory(){
+
+ if(!confirm("تمام تاریخچه هشدارها پاک شود؟"))return;
+
+ localStorage.removeItem(HISTORY_KEY);
+
+ showHistory();
+}
+
+/* SOUND */
+
+function playAlertSound(){
+
+ try{
+
+  if(!audioContext){
+
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+
+   if(!AudioCtx)return;
+
+   audioContext=new AudioCtx();
+  }
+
+  if(audioContext.state==="suspended"){
+   audioContext.resume();
+  }
+
+  const oscillator=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.type="sine";
+  oscillator.frequency.value=880;
+
+  gain.gain.setValueAtTime(0.001,audioContext.currentTime);
+
+  gain.gain.exponentialRampToValueAtTime(
+   0.25,audioContext.currentTime+0.05
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+   0.001,audioContext.currentTime+0.7
+  );
+
+  oscillator.start();
+
+  oscillator.stop(audioContext.currentTime+0.75);
+
+ }catch(e){}
+}
+
+/* ENABLE ALERTS */
+
+async function enableAlerts(){
+
+ try{
+
+  if(!("Notification" in window)){
+
+   el("alertStatus").textContent=
+    "این مرورگر از اعلان پشتیبانی نمی‌کند.";
+
+   return;
+  }
+
+  const permission=await Notification.requestPermission();
+
+  if(permission!=="granted"){
+
+   el("alertStatus").textContent=
+    "اجازه اعلان داده نشد. تنظیمات مرورگر را بررسی کن.";
+
+   updateAlertUI();
+
+   return;
+  }
+
+  alertsEnabled=true;
+
+  localStorage.setItem(ALERT_ENABLED_KEY,"true");
+
+  playAlertSound();
+
+  el("alertStatus").textContent=
+   "هشدار خرید و فروش فعال شد.";
+
+  updateAlertUI();
+
+ }catch(e){
+
+  el("alertStatus").textContent=
+   "فعال‌سازی اعلان ناموفق بود.";
+ }
+}
+
+/* SEND NOTIFICATION */
+
 function sendSignalAlert(item){
+
  if(!alertsEnabled)return;
- if(!("Notification" in window)||Notification.permission!=="granted")return;
+
+ if(
+  !("Notification" in window)||
+  Notification.permission!=="granted"
+ )return;
 
  const isBuy=item.signal==="BUY";
- const title=isBuy?"🔔 سیگنال خرید":"🔔 سیگنال فروش";
+
+ const title=isBuy?
+  "🔔 سیگنال خرید":
+  "🔔 سیگنال فروش";
+
  const message=
   item.symbol+
   "\nقیمت: "+item.price.toLocaleString("en-US")+
@@ -343,47 +654,105 @@ function sendSignalAlert(item){
   "\n"+item.reason;
 
  try{
-  new Notification(title,{
+
+  const notification=new Notification(title,{
    body:message,
    tag:"nobitex-"+item.symbol,
    renotify:true
   });
+
+  notification.onclick=()=>{
+
+   window.focus();
+
+   notification.close();
+  };
+
  }catch(e){}
 
  playAlertSound();
- if(navigator.vibrate)navigator.vibrate([300,150,300]);
+
+ if(navigator.vibrate){
+  navigator.vibrate([300,150,300]);
+ }
 }
 
+/* SIGNAL CHANGE DETECTION */
+
 function checkSignalChanges(list){
- const states=readAlertStates();
+
+ let states=readAlertStates();
+
+ /*
+ اولین اجرای نسخه جدید:
+ وضعیت فعلی ثبت می‌شود تا سیگنال‌های قدیمی
+ به اشتباه هشدار تازه محسوب نشوند.
+ */
+
+ if(!states||!states.initialized){
+
+  let baseline={initialized:true,signals:{}};
+
+  list.forEach(item=>{
+   baseline.signals[item.symbol]=item.signal;
+  });
+
+  saveAlertStates(baseline);
+
+  el("alertStatus").textContent=
+   "وضعیت اولیه بازارها ثبت شد. هشدار تغییرات از بررسی بعدی فعال است.";
+
+  return;
+ }
+
  let newAlerts=0;
 
  list.forEach(item=>{
-  const old=states[item.symbol];
+
+  const old=states.signals[item.symbol];
   const current=item.signal;
 
-  if(current==="BUY"||current==="SELL"){
-   if(old!==current){
-    sendSignalAlert(item);
-    newAlerts++;
-   }
+  if(
+   old!==undefined&&
+   old!==current&&
+   (current==="BUY"||current==="SELL")
+  ){
+
+   addHistory(item);
+
+   sendSignalAlert(item);
+
+   newAlerts++;
   }
-  states[item.symbol]=current;
+
+  states.signals[item.symbol]=current;
  });
 
  saveAlertStates(states);
 
  if(newAlerts>0){
+
   el("alertStatus").textContent=
    newAlerts+" سیگنال جدید خرید یا فروش شناسایی شد.";
+
  }else if(alertsEnabled){
+
   el("alertStatus").textContent=
-   "هشدار فعال است؛ سیگنال جدیدی نسبت به بررسی قبلی ثبت نشد.";
+   "هشدار فعال است؛ تغییر سیگنال جدیدی ثبت نشد.";
+
+ }else{
+
+  el("alertStatus").textContent=
+   "سیگنال‌ها بررسی شدند؛ اعلان غیرفعال است.";
  }
 }
 
+/* DISPLAY RESULTS */
+
 function showResults(){
+
  const choice=el("marketChoice").value;
+
  let list=results.filter(x=>
   choice==="all"||
   (choice==="btc"&&x.key.startsWith("btc-"))||
@@ -391,40 +760,67 @@ function showResults(){
  );
 
  list.sort((a,b)=>{
-  const priority=x=>x.key.startsWith("btc-")?0:
+
+  const priority=x=>
+   x.key.startsWith("btc-")?0:
    x.key.startsWith("eth-")?1:2;
+
   return priority(a)-priority(b);
  });
 
  const body=el("results");
+
  body.innerHTML="";
+
  if(!list.length){
-  body.innerHTML='<tr><td colspan="5">نتیجه‌ای موجود نیست.</td></tr>';
+
+  body.innerHTML=
+   '<tr><td colspan="5">نتیجه‌ای موجود نیست.</td></tr>';
+
   return;
  }
 
  list.forEach(x=>{
+
   const tr=document.createElement("tr");
+
   const values=[
-   x.symbol,x.price.toLocaleString("en-US"),
+   x.symbol,
+   x.price.toLocaleString("en-US"),
    x.strength.toFixed(1),
    x.fast>x.slow?"صعودی":"نزولی",
-   x.signal==="BUY"?"خرید":x.signal==="SELL"?"فروش":"انتظار"
+   x.signal==="BUY"?"خرید":
+   x.signal==="SELL"?"فروش":"انتظار"
   ];
+
   values.forEach((v,i)=>{
+
    const td=document.createElement("td");
+
    td.textContent=v;
-   if(i===4)td.className="signal "+
-    (x.signal==="BUY"?"green":x.signal==="SELL"?"red":"yellow");
+
+   if(i===4){
+
+    td.className="signal "+
+     (x.signal==="BUY"?"green":
+     x.signal==="SELL"?"red":"yellow");
+   }
+
    tr.appendChild(td);
   });
+
   tr.onclick=()=>showDetails(x);
+
   body.appendChild(tr);
  });
 }
 
+/* DETAILS */
+
 function showDetails(x){
+
  el("details").innerHTML="";
+
  const lines=[
   "بازار: "+x.symbol,
   "سیگنال: "+x.signal,
@@ -433,145 +829,295 @@ function showDetails(x){
   "EMA20: "+x.fast.toFixed(2),
   "EMA50: "+x.slow.toFixed(2),
   "MACD: "+x.macd.toFixed(4),
+  "ATR: "+x.atr.toFixed(4),
   "حد ضرر محاسباتی: "+x.stop.toFixed(2),
   "هدف محاسباتی: "+x.target.toFixed(2),
   "توضیح: "+x.reason
  ];
+
  const box=document.createElement("div");
+
  lines.forEach(t=>{
+
   const p=document.createElement("p");
+
   p.textContent=t;
+
   box.appendChild(p);
  });
+
  el("details").appendChild(box);
- el("symbol").value=x.symbol.replace("IRT","").replace("USDT","");
- el("orderType").value=x.signal==="SELL"?"sell":"buy";
+
+ el("symbol").value=
+  x.symbol.replace("IRT","").replace("USDT","");
+
+ el("orderType").value=
+  x.signal==="SELL"?"sell":"buy";
 }
 
+/* MAIN SCAN */
+
 async function startScan(){
+
  if(busy)return;
+
  busy=true;
+
  results=[];
+
  el("engine").textContent="در حال تحلیل";
  el("engine").className="yellow";
+
  el("results").innerHTML="";
- el("progress").textContent="دریافت فهرست بازارها...";
+
+ el("progress").textContent=
+  "دریافت فهرست بازارها...";
+
  el("done").textContent="0";
 
  try{
+
   const data=await getJSON(BASE+"/market/stats");
-  if(data.status!=="ok")throw Error("Market stats failed");
+
+  if(data.status!=="ok"){
+   throw Error("Market stats failed");
+  }
 
   let markets=Object.entries(data.stats)
-   .filter(([k,v])=>k!=="global"&&v&&!v.isClosed&&v.latest&&toSymbol(k));
+   .filter(([k,v])=>
+    k!=="global"&&
+    v&&
+    !v.isClosed&&
+    v.latest&&
+    toSymbol(k)
+   );
 
   markets.sort((a,b)=>{
-   const p=k=>k.startsWith("btc-")?0:k.startsWith("eth-")?1:2;
+
+   const p=k=>
+    k.startsWith("btc-")?0:
+    k.startsWith("eth-")?1:2;
+
    return p(a[0])-p(b[0]);
   });
 
   const choice=el("marketChoice").value;
-  if(choice==="btc")markets=markets.filter(x=>x[0].startsWith("btc-"));
-  if(choice==="eth")markets=markets.filter(x=>x[0].startsWith("eth-"));
+
+  if(choice==="btc"){
+   markets=markets.filter(x=>x[0].startsWith("btc-"));
+  }
+
+  if(choice==="eth"){
+   markets=markets.filter(x=>x[0].startsWith("eth-"));
+  }
 
   el("total").textContent=markets.length;
-  let completed=0,errors=0,index=0;
+
+  let completed=0;
+  let errors=0;
+  let index=0;
 
   async function worker(){
+
    while(index<markets.length){
+
     const current=markets[index++];
+
     try{
+
      const result=await scanOne(current[0]);
-     if(result)results.push(result);
-     else errors++;
-    }catch(e){errors++;}
+
+     if(result){
+      results.push(result);
+     }else{
+      errors++;
+     }
+
+    }catch(e){
+
+     errors++;
+    }
 
     completed++;
+
     el("done").textContent=completed;
+
     el("progress").textContent=
      "تحلیل "+completed+" از "+markets.length+
      " | نتیجه معتبر: "+results.length+
      " | خطا یا داده ناکافی: "+errors;
+
     showResults();
    }
   }
 
-  await Promise.all(Array.from(
-   {length:Math.min(3,markets.length)},()=>worker()
-  ));
+  await Promise.all(
+
+   Array.from(
+    {length:Math.min(3,markets.length)},
+    ()=>worker()
+   )
+
+  );
 
   el("engine").textContent="تحلیل تمام شد";
   el("engine").className="green";
-  el("updated").textContent=new Date().toLocaleTimeString("fa-IR");
+
+  el("updated").textContent=
+   new Date().toLocaleTimeString("fa-IR");
+
   el("progress").textContent=
-   "پایان تحلیل. "+results.length+" نتیجه معتبر از "+markets.length+" بازار.";
+   "پایان تحلیل. "+
+   results.length+" نتیجه معتبر از "+
+   markets.length+" بازار.";
 
   showResults();
+
   checkSignalChanges(results);
 
  }catch(e){
+
   el("engine").textContent="خطا";
   el("engine").className="red";
+
   el("progress").textContent=
-   "خطا در دریافت اطلاعات بازارها. اتصال اینترنت را بررسی کن.";
+   "خطا در دریافت اطلاعات بازارها. اتصال اینترنت یا دسترسی API را بررسی کن.";
+
  }
+
  busy=false;
 }
 
+/* AUTO SCAN */
+
 function toggleAutoScan(){
+
  if(autoTimer){
+
   clearInterval(autoTimer);
+
   autoTimer=null;
+
   el("autoStatus").textContent="خاموش";
   el("autoStatus").className="yellow";
-  el("autoButton").textContent="شروع بررسی خودکار هر ۵ دقیقه";
+
+  el("autoButton").textContent=
+   "شروع بررسی خودکار هر ۵ دقیقه";
+
   return;
  }
 
  startScan();
+
  autoTimer=setInterval(()=>{
-  if(!busy)startScan();
+
+  if(!busy){
+   startScan();
+  }
+
  },5*60*1000);
 
  el("autoStatus").textContent="روشن";
  el("autoStatus").className="green";
+
  el("autoButton").textContent="توقف بررسی خودکار";
 }
 
+/* RISK CALCULATOR */
+
 function riskCalc(){
+
  const capital=Number(el("capital").value);
  const risk=Number(el("risk").value);
- if(capital<=0||risk<0.1||risk>5){
-  el("riskResult").textContent="مقادیر نامعتبر است.";
+
+ if(
+  !Number.isFinite(capital)||
+  !Number.isFinite(risk)||
+  capital<=0||
+  risk<0.1||
+  risk>5
+ ){
+
+  el("riskResult").textContent=
+   "مقادیر نامعتبر است.";
+
   return;
  }
+
  el("riskResult").textContent=
-  "حداکثر ریسک: "+(capital*risk/100).toLocaleString("fa-IR")+" تومان";
+  "حداکثر ریسک: "+
+  (capital*risk/100).toLocaleString("fa-IR")+
+  " تومان";
 }
 
+/* ORDER PREVIEW */
+
 function preview(){
+
  const symbol=el("symbol").value.trim().toUpperCase();
+
  const amount=Number(el("amount").value);
+
  if(!symbol||amount<=0){
-  el("orderResult").textContent="نماد و مبلغ معتبر وارد کن.";
+
+  el("orderResult").textContent=
+   "نماد و مبلغ معتبر وارد کن.";
+
   return;
  }
+
  el("orderResult").textContent=
-  "پیش‌نمایش "+(el("orderType").value==="buy"?"خرید ":"فروش ")+
-  symbol+" به مبلغ "+amount.toLocaleString("fa-IR")+
+  "پیش‌نمایش "+
+  (el("orderType").value==="buy"?"خرید ":"فروش ")+
+  symbol+" به مبلغ "+
+  amount.toLocaleString("fa-IR")+
   " تومان. این سفارش ارسال نمی‌شود.";
 }
 
+/* ALERT UI */
+
 function updateAlertUI(){
- if(alertsEnabled&&"Notification" in window&&Notification.permission==="granted"){
-  el("alertStatus").textContent="هشدار خرید و فروش فعال است.";
+
+ if(
+  alertsEnabled&&
+  "Notification" in window&&
+  Notification.permission==="granted"
+ ){
+
+  el("alertStatus").textContent=
+   "هشدار خرید و فروش فعال است.";
+
+  el("permissionStatus").textContent="مجاز";
+  el("permissionStatus").className="green";
+
  }else{
-  el("alertStatus").textContent="برای فعال‌سازی هشدار، دکمه فعال‌سازی را بزن.";
+
+  el("alertStatus").textContent=
+   "برای فعال‌سازی هشدار، دکمه فعال‌سازی را بزن.";
+
+  if(!("Notification" in window)){
+
+   el("permissionStatus").textContent="پشتیبانی نمی‌شود";
+
+  }else{
+
+   el("permissionStatus").textContent=
+    Notification.permission==="denied"?"رد شده":"در انتظار مجوز";
+  }
+
+  el("permissionStatus").className="yellow";
  }
 }
 
+/* INITIALIZATION */
+
 el("marketChoice").addEventListener("change",showResults);
+
 updateAlertUI();
+
+showHistory();
+
 </script>
+
 </body>
 </html>
